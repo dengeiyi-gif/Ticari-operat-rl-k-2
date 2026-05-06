@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Yazılım Pazar - E-Ticaret</title>
+  <style>
+    body {font-family:Arial,sans-serif;background:#f4f4f4;margin:20px;}
+    h1,h2 {color:#333;}
+    .product,.cart-item,.admin-item {background:#fff;padding:10px;margin:5px;border:1px solid #ccc;border-radius:6px;}
+    button {background:#ff1493;color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;}
+    button:hover {background:#ff69b4;}
+    #login {margin-bottom:20px;}
+    #checkout {margin-top:20px;}
+    #admin {margin-top:30px;background:#eee;padding:10px;}
+  </style>
+</head>
+<body>
+  <h1>Yazılım Pazar</h1>
+
+  <!-- Kullanıcı Giriş -->
+  <div id="login">
+    <input type="text" id="username" placeholder="Kullanıcı adı">
+    <button onclick="login()">Giriş Yap</button>
+    <p id="welcome"></p>
+  </div>
+
+  <!-- Ürünler -->
+  <h2>Ürünler</h2>
+  <div id="product-list"></div>
+
+  <!-- Sepet -->
+  <h2>Sepetim</h2>
+  <div id="cart-list"></div>
+  <p id="total"></p>
+
+  <!-- Kampanya -->
+  <h2>Kampanya</h2>
+  <div id="campaign"></div>
+
+  <!-- Sipariş -->
+  <div id="checkout">
+    <button onclick="checkout()">Siparişi Tamamla</button>
+    <p id="order-status"></p>
+  </div>
+
+  <!-- Admin Paneli -->
+  <div id="admin">
+    <h2>Admin Paneli</h2>
+    <input type="text" id="newProductName" placeholder="Ürün adı">
+    <input type="number" id="newProductPrice" placeholder="Fiyat">
+    <button onclick="addProduct()">Ürün Ekle</button>
+    <div id="admin-products"></div>
+  </div>
+
+  <script>
+    // Ürünler
+    let products = [
+      {id:1, name:"Telefon", price:5000},
+      {id:2, name:"Laptop", price:15000},
+      {id:3, name:"Kulaklık", price:800},
+      {id:4, name:"Tablet", price:4000}
+    ];
+
+    const cart = [];
+
+    // Ürünleri listele
+    function renderProducts(){
+      const list = document.getElementById("product-list");
+      list.innerHTML = "";
+      products.forEach(p=>{
+        const item = document.createElement("div");
+        item.className="product";
+        item.innerHTML = `${p.name} - ${p.price} TL 
+          <button onclick="addToCart(${p.id})">Sepete Ekle</button>`;
+        list.appendChild(item);
+      });
+      renderAdminProducts();
+    }
+
+    // Sepete ekle
+    function addToCart(id){
+      const product = products.find(p=>p.id===id);
+      cart.push(product);
+      renderCart();
+    }
+
+    // Sepetten çıkar
+    function removeFromCart(index){
+      cart.splice(index,1);
+      renderCart();
+    }
+
+    // Sepeti göster
+    function renderCart(){
+      const list = document.getElementById("cart-list");
+      list.innerHTML = "";
+      cart.forEach((c,i)=>{
+        const item = document.createElement("div");
+        item.className="cart-item";
+        item.innerHTML = `${c.name} - ${c.price} TL 
+          <button onclick="removeFromCart(${i})">Çıkar</button>`;
+        list.appendChild(item);
+      });
+      const total = cart.reduce((sum,p)=>sum+p.price,0);
+      document.getElementById("total").innerText = "Toplam: " + total + " TL";
+    }
+
+    // Kampanya
+    function showCampaign(){
+      document.getElementById("campaign").innerText = 
+        "Bugün: 10000 TL üzeri alışverişe %10 indirim!";
+    }
+
+    // Kullanıcı giriş
+    function login(){
+      const user = document.getElementById("username").value;
+      if(user){
+        document.getElementById("welcome").innerText = "Hoşgeldin, " + user + "!";
+      }
+    }
+
+    // Sipariş tamamlama
+    function checkout(){
+      if(cart.length===0){
+        document.getElementById("order-status").innerText = "Sepet boş!";
+        return;
+      }
+      const total = cart.reduce((sum,p)=>sum+p.price,0);
+      let discount = 0;
+      if(total>=10000){ discount = total*0.1; }
+      const finalTotal = total - discount;
+      document.getElementById("order-status").innerText = 
+        "Siparişiniz alındı. Ödenecek tutar: " + finalTotal + " TL";
+    }
+
+    // Admin paneli ürün ekleme
+    function addProduct(){
+      const name = document.getElementById("newProductName").value;
+      const price = parseInt(document.getElementById("newProductPrice").value);
+      if(name && price){
+        const newId = products.length+1;
+        products.push({id:newId,name:name,price:price});
+        renderProducts();
+      }
+    }
+
+    // Admin paneli ürünleri göster
+    function renderAdminProducts(){
+      const list = document.getElementById("admin-products");
+      list.innerHTML = "";
+      products.forEach(p=>{
+        const item = document.createElement("div");
+        item.className="admin-item";
+        item.innerHTML = ${p.name} - ${p.price} TL;
+        list.appendChild(item);
+      });
+    }
+
+    renderProducts();
+    showCampaign();
+  </script>
+</body>
+</html>
